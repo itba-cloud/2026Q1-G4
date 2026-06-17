@@ -34,11 +34,6 @@ variable "api_throttling_burst_limit" {
   default     = 50
 }
 
-variable "bucket_name" {
-  description = "S3 bucket name for the static frontend (must be globally unique)"
-  type        = string
-}
-
 variable "environment" {
   description = "Environment identifier used in the default_tags propagated to every resource (e.g. lab, dev, prod)"
   type        = string
@@ -62,6 +57,12 @@ variable "private_subnet_cidrs" {
   description = "CIDR blocks of the private subnets, one per AZ (where Lambdas attach their ENIs)"
   type        = list(string)
   default     = ["10.0.2.0/24", "10.0.5.0/24"]
+}
+
+variable "db_subnet_cidrs" {
+  description = "CIDR blocks of the private subnets dedicated to RDS, one per AZ"
+  type        = list(string)
+  default     = ["10.0.3.0/24", "10.0.6.0/24"]
 }
 
 
@@ -97,8 +98,26 @@ variable "sqs_max_receive_count" {
   default     = 3
 }
 
+variable "sqs_engine_max_concurrency" {
+  description = "Maximum number of concurrent simulations-engine invocations the SQS event source mapping may trigger. Caps the async worker so a burst of simulations cannot consume the whole lab concurrency quota (10) and starve the synchronous API Lambdas."
+  type        = number
+  default     = 5
+}
+
 variable "lambda_log_retention_days" {
   description = "CloudWatch retention applied to every Lambda log group. Without this, AWS keeps logs forever and the lab budget bleeds slowly. 7 days is enough for daily debugging in a POC."
+  type        = number
+  default     = 7
+}
+
+variable "rds_instance_class" {
+  description = "RDS instance class for the portfolio PostgreSQL database"
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "rds_backup_retention_period" {
+  description = "Days of automated backups retained for the portfolio RDS instance. The AWS provider default is 0, which disables automated backups; setting it enables point-in-time recovery for the database."
   type        = number
   default     = 7
 }
